@@ -1,63 +1,85 @@
-# 🚀 Binance Futures Testnet Trading Bot
+# Binance Futures Testnet Trading Bot
 
-A Python-based CLI trading bot for Binance Futures Testnet that supports **Market & Limit orders**, along with logging, error handling, and easy command-line execution.
+A Python command-line bot that places **Market** and **Limit** orders on the Binance Futures **Testnet**, with input validation, logging, and error handling. It only talks to the testnet, so no real funds are used.
 
----
+## Features
 
-## 📌 Features
+- Market orders and Limit orders (Good-Till-Cancelled)
+- BUY and SELL sides
+- Command-line interface with an order summary before sending
+- Input validation (side, order type, quantity > 0, price required for Limit orders)
+- Logging of every order and API response to a log file
+- Error handling so a failed order shows a clear message instead of a crash
+- API keys loaded from a `.env` file (never hard-coded)
 
-- ⚡ Market Orders (Instant execution)
-- 🎯 Limit Orders (Price-based execution)
-- 📈 BUY / SELL support
-- 💻 CLI-based interface
-- 📝 Logging system for tracking trades
-- ⚠️ Error handling for safe execution
-- 🔐 Secure API key management via `.env`
+## Tech Stack
 
----
+Python 3, `python-binance`, `python-dotenv`
 
-## 🛠️ Tech Stack
+## Project Structure
 
-- **Language:** Python 3.x
-- **API:** Binance Futures Testnet API
-- **Libraries:**
-  - python-binance
-  - python-dotenv
-  - logging
-  - argparse / CLI tools
+`main.py` imports from a `bot` package, so keep the modules inside a `bot/` folder next to `main.py`:
 
----
+```text
+main.py                 Entry point: parses arguments, validates, places the order
+bot/
+  __init__.py
+  cli.py                Command-line arguments
+  client.py             Binance Futures Testnet client (reads keys from .env)
+  orders.py             Market and Limit order functions
+  validators.py         Input validation
+  logging_config.py     Logging setup (writes to logs/trading_bot.log)
+requirements.txt
+.env                    Your API keys (not committed)
+```
 
-## 📂 Project Structure
-binance-futures-bot/
-│── bot/
-│ ├── client.py
-│ ├── logger.py
-│ ├── strategies.py
-│
-│── main.py
-│── .env
-│── requirements.txt
-│── README.md
+## Setup
 
+1. Clone the repository and install the dependencies:
 
----
+   ```bash
+   git clone https://github.com/riteshy1526/Trading-Bot.git
+   cd Trading-Bot
+   pip install -r requirements.txt
+   ```
 
- ⚙️ Installation
+2. Create testnet API keys at https://testnet.binancefuture.com.
 
- 1️⃣ Clone Repository
+3. Create a `.env` file in the project root:
+
+   ```text
+   API_KEY=your_testnet_api_key
+   API_SECRET=your_testnet_api_secret
+   ```
+
+## Usage
+
+Market order:
+
 ```bash
-git clone https://github.com/your-username/binance-futures-bot.git
-cd binance-futures-bot
-2️⃣ Install Dependencies
-pip install -r requirements.txt
+python main.py --symbol BTCUSDT --side BUY --type MARKET --quantity 0.001
+```
 
-1. Fork the repo
-2. Create a feature branch
-3. Commit changes
-4. Push and open a Pull Request
+Limit order (a price is required):
 
-Author
-Name: Ritesh Kumar Yadav
-GitHub: https://github.com/your-ritesh1526
-Email:riteshy1526@gmail.com
+```bash
+python main.py --symbol BTCUSDT --side SELL --type LIMIT --quantity 0.001 --price 70000
+```
+
+| Argument | Description |
+|---|---|
+| `--symbol` | Trading pair, for example `BTCUSDT` |
+| `--side` | `BUY` or `SELL` |
+| `--type` | `MARKET` or `LIMIT` |
+| `--quantity` | Order quantity (must be greater than 0) |
+| `--price` | Limit price (required for `LIMIT` orders) |
+
+On success the bot prints the order ID, status, executed quantity, and average price. Every request and response is also written to `logs/trading_bot.log`.
+
+## Disclaimer
+
+This project is for learning and testing on the Binance Futures Testnet only. It is not financial advice.
+
+## Author
+
+Ritesh Kumar Yadav: [GitHub](https://github.com/riteshy1526) | [riteshy1526@gmail.com](mailto:riteshy1526@gmail.com)
